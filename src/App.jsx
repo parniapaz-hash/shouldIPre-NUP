@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { stateRules } from "./data/stateRules";
+import { browserStorage, loadProgress, hasProgress, persistProgress } from "./progress";
 
 const initialAnswers = {
   mode: "prenup",
@@ -2744,12 +2745,69 @@ function CounselingPrompt({ language, onDismiss }) {
   );
 }
 
+const progressCopy = {
+  "en": {
+    "empty": "Your answers save automatically as you go.",
+    "saved": "Progress saved. You can return and continue.",
+    "unavailable": "This browser could not save your progress. Keep this page open to retain your answers.",
+    "clearError": "Saved answers could not be erased. Clear this site’s data in your browser settings.",
+    "device": "Saved only in this browser on this device.",
+    "reset": "Start over",
+    "confirm": "Erase your saved answers and start over? This cannot be undone."
+  },
+  "es": {
+    "empty": "Tus respuestas se guardan automáticamente mientras avanzas.",
+    "saved": "Progreso guardado. Puedes volver y continuar.",
+    "unavailable": "Este navegador no pudo guardar tu progreso. Mantén esta página abierta para conservar tus respuestas.",
+    "clearError": "No se pudieron borrar las respuestas guardadas. Borra los datos de este sitio en los ajustes del navegador.",
+    "device": "Se guarda solo en este navegador y dispositivo.",
+    "reset": "Empezar de nuevo",
+    "confirm": "¿Borrar tus respuestas guardadas y empezar de nuevo? Esta acción no se puede deshacer."
+  },
+  "ar": {
+    "empty": "تُحفظ إجاباتك تلقائياً أثناء تقدمك.",
+    "saved": "تم حفظ تقدمك. يمكنك العودة والمتابعة.",
+    "unavailable": "تعذر على هذا المتصفح حفظ تقدمك. أبقِ هذه الصفحة مفتوحة للاحتفاظ بإجاباتك.",
+    "clearError": "تعذر مسح الإجابات المحفوظة. امسح بيانات هذا الموقع من إعدادات المتصفح.",
+    "device": "يُحفظ فقط في هذا المتصفح على هذا الجهاز.",
+    "reset": "البدء من جديد",
+    "confirm": "هل تريد مسح إجاباتك المحفوظة والبدء من جديد؟ لا يمكن التراجع عن ذلك."
+  },
+  "zh": {
+    "empty": "填写时会自动保存你的回答。",
+    "saved": "进度已保存。你可以稍后返回继续。",
+    "unavailable": "此浏览器无法保存进度。请保持页面打开，以保留你的回答。",
+    "clearError": "无法删除已保存的回答。请在浏览器设置中清除此网站的数据。",
+    "device": "仅保存在此设备的当前浏览器中。",
+    "reset": "重新开始",
+    "confirm": "删除已保存的回答并重新开始？此操作无法撤销。"
+  }
+};
+
 function App() {
-  const [answers, setAnswers] = useState(initialAnswers);
+  const [restoredProgress] = useState(() => loadProgress(browserStorage(), initialAnswers, {
+    states: Object.keys(stateRules), languages: Object.keys(languages), stepCount: steps.length,
+    lists: { currentAssets: assetOptions, futureAssets: futureAssetOptions, foreignAssetTypes: foreignAssetTypeOptions },
+    valueKeys: { currentAssetValues: assetOptions, futureAssetValues: futureAssetOptions }
+  }));
+  const [answers, setAnswers] = useState(restoredProgress.answers);
   const [showCounseling, setShowCounseling] = useState(false);
-  const [language, setLanguage] = useState("en");
-  const [stepIndex, setStepIndex] = useState(0);
+  const [language, setLanguage] = useState(restoredProgress.language);
+  const [stepIndex, setStepIndex] = useState(restoredProgress.stepIndex);
   const [scriptCopied, setScriptCopied] = useState(false);
+  const [saveStatus, setSaveStatus] = useState("empty");
+  useEffect(() => {
+    setSaveStatus(persistProgress(browserStorage(), { answers, language, stepIndex }, initialAnswers));
+  }, [answers, language, stepIndex]);
+  const savedCopy = progressCopy[language];
+  const canStartOver = hasProgress(answers, initialAnswers, stepIndex);
+  const startOver = () => {
+    if (!window.confirm(savedCopy.confirm)) return;
+    setAnswers(initialAnswers);
+    setStepIndex(0);
+    setShowCounseling(false);
+    setScriptCopied(false);
+  };
   const activeStepRef = useRef(null);
   const stepPathRef = useRef(null);
   const [gavelPosition, setGavelPosition] = useState(null);
@@ -2927,6 +2985,13 @@ function App() {
         </header>
 
         <div className="panel">
+          <div className={`progress-save-bar ${saveStatus === "unavailable" || saveStatus === "clearError" ? "save-error" : ""}`}>
+            <div>
+              <p role="status" aria-live="polite">{savedCopy[saveStatus]}</p>
+              <small>{savedCopy.device}</small>
+            </div>
+            <button type="button" onClick={startOver} disabled={!canStartOver}>{savedCopy.reset}</button>
+          </div>
           {step.id === "path" && (
             <FieldGroup title={copy.pathTitle}>
               <div className="choice-grid two">
