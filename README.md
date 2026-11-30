@@ -9,7 +9,8 @@ Prototype web app for prenup and postnup readiness planning. The app is educatio
 - Current asset and future asset prompts
 - International asset issue spotting
 - Static state-law context for Massachusetts, California, and New York
-- In-browser report generation with no login, database, or stored personal answers
+- In-browser report generation with no login or server database
+- Automatic progress saving in this browser on this device, with a Start over option to erase saved answers
 
 ## Local Development
 
@@ -22,6 +23,18 @@ npm run dev
 
 ```bash
 npm run build
+```
+
+## Saving Progress
+
+Answers, language, and the current planner step are saved automatically in localStorage and restored on return. Progress does not sync across devices or browsers and is lost if site data is cleared. If browser storage is unavailable, the planner still works and shows that progress could not be saved.
+
+Use **Start over** to erase saved answers and return to the beginning. The confirmation can be canceled.
+
+Run storage tests with:
+
+```bash
+node --test tests/progress.test.js
 ```
 
 ## Notes

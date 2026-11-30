@@ -1909,3 +1909,13 @@ li + li {
 @keyframes counselor-pop { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (max-width: 560px) { .counseling-prompt { gap: 8px; } .counseling-character { flex-basis: 54px; width: 54px; height: 80px; } .counseling-bubble { padding: 16px; } }
 @media (prefers-reduced-motion: reduce) { .counseling-prompt { animation: none; } }
+
+.progress-save-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; padding: 14px 16px; border: 1px solid #d8e5df; border-radius: 10px; background: #f3f8f5; }
+.progress-save-bar p { color: #315b4b; font-size: .87rem; line-height: 1.5; margin: 0 0 3px; }
+.progress-save-bar small { color: #5e7168; font-size: .77rem; }
+.progress-save-bar button { flex-shrink: 0; min-height: 40px; padding: 8px 12px; border: 1px solid #b7cfc1; border-radius: 7px; background: white; color: #315b4b; font-size: .83rem; }
+.progress-save-bar button:disabled { opacity: .5; cursor: default; }
+.progress-save-bar button:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 3px; }
+.progress-save-bar.save-error { background: #fff8ee; border-color: #e8d3ad; }
+.progress-save-bar.save-error p { color: #79552b; }
+@media (max-width: 560px) { .progress-save-bar { align-items: flex-start; flex-direction: column; gap: 10px; } }
